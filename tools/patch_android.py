@@ -106,6 +106,45 @@ elif groovy.exists():
 else:
     sys.exit("android/app/build.gradle(.kts) bulunamadı")
 
+# 6) Plug-in modülleri dahil tüm Kotlin görevlerini JVM 11'e eşitle.
+root_kts = ROOT / "android/build.gradle.kts"
+root_groovy = ROOT / "android/build.gradle"
+if root_kts.exists():
+    g = root_kts.read_text(encoding="utf-8")
+    marker = "allprojects"
+    block = '''\nsubprojects {
+    afterEvaluate {
+        if (extensions.findByName("android") != null) {
+            tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+                kotlinOptions.jvmTarget = "11"
+            }
+        }
+    }
+}
+'''
+    if "tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>" not in g:
+        g += block
+    root_kts.write_text(g, encoding="utf-8")
+elif root_groovy.exists():
+    g = root_groovy.read_text(encoding="utf-8")
+    block = '''\nsubprojects {
+    afterEvaluate { project ->
+        if (project.hasProperty("android")) {
+            project.android.compileOptions {
+                sourceCompatibility JavaVersion.VERSION_11
+                targetCompatibility JavaVersion.VERSION_11
+            }
+            project.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+                kotlinOptions.jvmTarget = "11"
+            }
+        }
+    }
+}
+'''
+    if "tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile)" not in g:
+        g += block
+    root_groovy.write_text(g, encoding="utf-8")
+
 # ---------- 3) Kotlin dosyaları ----------
 dest = ROOT / "android/app/src/main/kotlin" / pathlib.Path(*APP_ID.split("."))
 dest.mkdir(parents=True, exist_ok=True)
