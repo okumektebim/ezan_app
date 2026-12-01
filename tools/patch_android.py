@@ -84,6 +84,8 @@ kts = ROOT / "android/app/build.gradle.kts"
 groovy = ROOT / "android/app/build.gradle"
 if kts.exists():
     g = kts.read_text(encoding="utf-8")
+    g = g.replace("JavaVersion.VERSION_11", "JavaVersion.VERSION_17")
+    g = g.replace('jvmTarget = "11"', 'jvmTarget = "17"')
     if "isCoreLibraryDesugaringEnabled" not in g:
         g = g.replace("compileOptions {", "compileOptions {\n        isCoreLibraryDesugaringEnabled = true", 1)
     if "coreLibraryDesugaring(" not in g:
@@ -92,6 +94,8 @@ if kts.exists():
     print("build.gradle.kts güncellendi")
 elif groovy.exists():
     g = groovy.read_text(encoding="utf-8")
+    g = g.replace("JavaVersion.VERSION_11", "JavaVersion.VERSION_17")
+    g = g.replace("jvmTarget = '11'", "jvmTarget = '17'")
     if "coreLibraryDesugaringEnabled" not in g:
         g = g.replace("compileOptions {", "compileOptions {\n        coreLibraryDesugaringEnabled true", 1)
     if "coreLibraryDesugaring '" not in g:
@@ -101,7 +105,7 @@ elif groovy.exists():
 else:
     sys.exit("android/app/build.gradle(.kts) bulunamadı")
 
-# 6) Plug-in modülleri dahil tüm Kotlin görevlerini JVM 11'e eşitle.
+# 6) Plug-in modülleri dahil tüm Kotlin görevlerini JVM 17'ye eşitle.
 root_kts = ROOT / "android/build.gradle.kts"
 root_groovy = ROOT / "android/build.gradle"
 if root_kts.exists():
@@ -109,12 +113,12 @@ if root_kts.exists():
     block = '''\nsubprojects {
     tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
         compilerOptions {
-            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         }
     }
 }
 '''
-    if "JvmTarget.JVM_11" not in g:
+    if "JvmTarget.JVM_17" not in g:
         g += block
     root_kts.write_text(g, encoding="utf-8")
 elif root_groovy.exists():
@@ -123,11 +127,11 @@ elif root_groovy.exists():
     afterEvaluate { project ->
         if (project.hasProperty("android")) {
             project.android.compileOptions {
-                sourceCompatibility JavaVersion.VERSION_11
-                targetCompatibility JavaVersion.VERSION_11
+                sourceCompatibility JavaVersion.VERSION_17
+                targetCompatibility JavaVersion.VERSION_17
             }
             project.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-                kotlinOptions.jvmTarget = "11"
+                kotlinOptions.jvmTarget = "17"
             }
         }
     }
