@@ -86,6 +86,9 @@ if kts.exists():
     g = kts.read_text(encoding="utf-8")
     if "isCoreLibraryDesugaringEnabled" not in g:
         g = g.replace("compileOptions {", "compileOptions {\n        isCoreLibraryDesugaringEnabled = true", 1)
+    if "jvmTarget =" not in g:
+        g = g.replace("android {", "android {\n    kotlinOptions {\n        jvmTarget = \"11\"\n    }", 1)
+        g = g.replace("jvmTarget = JavaVersion.VERSION_11", "jvmTarget = JavaVersion.VERSION_11", 1)
     if "coreLibraryDesugaring(" not in g:
         g += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")\n}\n'
     kts.write_text(g, encoding="utf-8")
@@ -94,6 +97,8 @@ elif groovy.exists():
     g = groovy.read_text(encoding="utf-8")
     if "coreLibraryDesugaringEnabled" not in g:
         g = g.replace("compileOptions {", "compileOptions {\n        coreLibraryDesugaringEnabled true", 1)
+    if "kotlinOptions" not in g:
+        g = g.replace("android {", "android {\n    kotlinOptions {\n        jvmTarget = '11'\n    }", 1)
     if "coreLibraryDesugaring '" not in g:
         g += "\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'\n}\n"
     groovy.write_text(g, encoding="utf-8")
