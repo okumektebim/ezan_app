@@ -1,0 +1,47 @@
+<!-- android/app/src/main/AndroidManifest.xml dosyasına ekleyin -->
+
+<!-- <manifest> içine, <application> etiketinin ÜSTÜNE: -->
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+<uses-permission android:name="android.permission.VIBRATE"/>
+<uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY"/>
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+
+<!-- <application> etiketinde uygulama adı: android:label="مۇئەززىن" -->
+
+<!-- <application> içine: -->
+<receiver android:exported="false"
+    android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"/>
+<receiver android:exported="false"
+    android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+  <intent-filter>
+    <action android:name="android.intent.action.BOOT_COMPLETED"/>
+    <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+  </intent-filter>
+</receiver>
+
+<!-- Sessiz mod alarmları (paket adı com.example.ezan_app değilse düzeltin) -->
+<receiver android:name=".SilentReceiver" android:exported="false"/>
+<receiver android:name=".BootReceiver" android:exported="false">
+  <intent-filter>
+    <action android:name="android.intent.action.BOOT_COMPLETED"/>
+  </intent-filter>
+</receiver>
+
+<!-- Sabit bildirim satırı + ana ekran widget'ı -->
+<receiver android:name=".StatusReceiver" android:exported="false">
+  <intent-filter>
+    <action android:name="android.intent.action.BOOT_COMPLETED"/>
+    <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+    <action android:name="android.intent.action.TIME_SET"/>
+    <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+  </intent-filter>
+</receiver>
+<receiver android:name=".PrayerWidget" android:exported="true" android:label="مۇئەززىن">
+  <intent-filter>
+    <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+  </intent-filter>
+  <meta-data android:name="android.appwidget.provider" android:resource="@xml/prayer_widget_info"/>
+</receiver>

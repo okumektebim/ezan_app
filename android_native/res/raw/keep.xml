@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Release derlemede R8'in ezan_* seslerini silmesini engeller (kodda yalnızca adla kullanılırlar). -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/ezan_*" />

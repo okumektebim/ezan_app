@@ -1,0 +1,43 @@
+name: APK derle
+
+on:
+  workflow_dispatch: # Actions sekmesinden elle çalıştırın
+  push:
+    branches: [main, master]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # Android iskeletini oluşturur (lib/ ve pubspec.yaml'a dokunmaz)
+      - name: Android iskeleti
+        run: flutter create --org com.example --project-name ezan_app --platforms=android .
+
+      - name: Android ayarları (izinler, sessiz mod, desugaring)
+        run: python3 tools/patch_android.py .
+
+      - run: flutter pub get
+
+      - name: Analiz (hatalar burada görünür)
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings || true
+
+      - name: APK derle
+        run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ezan-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
