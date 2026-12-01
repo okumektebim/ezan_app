@@ -46,7 +46,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
         throw Ug.locationNeeded;
       }
       final pos = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.low),
+        desiredAccuracy: LocationAccuracy.low,
       );
       _qibla = QiblaMath.bearing(pos.latitude, pos.longitude);
       _km = QiblaMath.distanceKm(pos.latitude, pos.longitude);

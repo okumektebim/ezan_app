@@ -78,7 +78,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
           throw Ug.locationNeeded;
         }
         final pos = await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(accuracy: LocationAccuracy.low),
+          desiredAccuracy: LocationAccuracy.low,
         );
         await SavedLocation.gps(pos.latitude, pos.longitude, Ug.currentGpsName).save();
         await state.load(force: true);
